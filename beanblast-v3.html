@@ -86,6 +86,13 @@ details[open] summary::after{content:"-"}
       </div>
     </details>
     <details>
+      <summary>Stuck</summary>
+      <div class="dbody">
+        Refills the mile you are looking at with fresh whole beans. Your discovered flavors and score stay.
+        <button class="btn" id="reshuffleBtn">Refill this mile</button>
+      </div>
+    </details>
+    <details>
       <summary>Wipe Progress</summary>
       <div class="dbody">
         Clears every discovered flavor, the score, and the whole crusher.
@@ -131,7 +138,7 @@ let camX=0, vel=0, sel=-1, busy=false, parts_fx=[];
 const regionOf=c=>Math.floor(c/RW);
 function spawnKey(c){
   const r=regionOf(c), h=hyb[r];
-  if(h.length&&Math.random()<0.13)return h[Math.random()*h.length|0];
+  if(h.length&&Math.random()<0.05)return h[Math.random()*h.length|0];
   const lo=r*PER, hi=Math.min(N,lo+PER);
   return String(lo+(Math.random()*(hi-lo)|0));
 }
@@ -228,7 +235,7 @@ function resolve(m,chain){
   for(const idx of m){const k=grid[idx];addScore((parts(k).length===1?30:10)*mileOfIdx(idx)*chain);if(Math.random()<.5)burst(idx,k,5);grid[idx]=null;}
   if(chain>1)say(`Chain x${chain}`);
   buzz(15);gravity();
-  later(260,()=>cascade(chain+1));
+  later(260,()=>cascade(Math.min(5,chain+1)));
 }
 function cascade(chain){
   chain=chain||1;
@@ -420,6 +427,7 @@ listEl.onclick=e=>{
 const mr=document.getElementById("mileRange"),ml=document.getElementById("mileLabel");
 mr.max=REG;mr.oninput=()=>{const r=mr.value-1;ml.textContent=`Mile ${mr.value}: `+FL.slice(r*PER,Math.min(N,r*PER+PER)).join(", ");};
 document.getElementById("mileGo").onclick=()=>{if(mr.value>unlocked){ml.textContent=`Mile ${mr.value} is locked until ${need(mr.value-1).toLocaleString()} points`;return;}camX=(mr.value-1)*RW*CS;vel=0;clampCam();closePanel();save();};
+document.getElementById("reshuffleBtn").onclick=()=>{if(busy)return;const r=regionOf(Math.floor((camX+W/2)/CS));if(r>=unlocked)return;for(let c=r*RW;c<r*RW+RW;c++)for(let q=0;q<ROWS;q++){const lo=r*PER;let k,t=0;do{k=String(lo+(Math.random()*PER|0));t++;}while(t<30&&((c>r*RW+1&&grid[I(c-1,q)]===k&&grid[I(c-2,q)]===k)||(q>=2&&grid[I(c,q-1)]===k&&grid[I(c,q-2)]===k)));grid[I(c,q)]=k;oy[I(c,q)]=-ROWS;}sel=-1;closePanel();say("Mile "+(r+1)+" refilled with whole beans.");busy=true;later(300,cascade);};
 let wipeArm=false;const wb=document.getElementById("wipeBtn");
 wb.onclick=()=>{if(!wipeArm){wipeArm=true;wb.textContent="Tap again to wipe";setTimeout(()=>{wipeArm=false;wb.textContent="Wipe everything";},2500);}else wipe();};
 
